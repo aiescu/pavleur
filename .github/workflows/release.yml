@@ -1,7 +1,9 @@
 name: Release
 
-# Builds the Windows installers from a version tag (for example v1.0.0)
-# and publishes them as a draft release with SHA-256 checksums.
+# Builds the installers for Windows, macOS and Linux from a version tag
+# (for example v1.0.0) and publishes them as one draft release with a
+# SHA256SUMS.txt for every file. A manual run builds the same files and keeps
+# them as workflow artifacts without creating a release.
 on:
   push:
     tags:
@@ -12,10 +14,29 @@ permissions:
   contents: write
 
 jobs:
-  windows:
-    runs-on: windows-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            args: ""
+          - name: macos
+            os: macos-latest
+            args: "--target universal-apple-darwin"
+          - name: linux
+            os: ubuntu-22.04
+            args: ""
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Linux build dependencies
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libpulse-dev libdbus-1-dev
 
       - uses: actions/setup-node@v4
         with:
@@ -23,42 +44,54 @@ jobs:
           cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.name == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+          key: ${{ matrix.name }}
 
       - name: Install dependencies
         run: npm ci
 
       - name: Build installers
-        run: npm run tauri build
+        run: npm run tauri build -- ${{ matrix.args }}
 
-      - name: Collect installers and checksums
+      - name: Collect installers
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
           # Names without spaces: GitHub replaces spaces in asset names with dots,
           # which would break the names listed in SHA256SUMS.txt.
-          Get-ChildItem src-tauri/target/release/bundle -Recurse -Include *.exe,*.msi |
+          Get-ChildItem src-tauri/target -Recurse -File -Include *.exe,*.msi,*.dmg,*.deb,*.rpm,*.AppImage |
+            Where-Object { $_.FullName -match '[\\/]bundle[\\/]' } |
             ForEach-Object { Copy-Item $_.FullName -Destination (Join-Path out ($_.Name -replace ' ', '-')) }
-          # LF line endings so `sha256sum -c SHA256SUMS.txt` works on Linux and macOS too.
-          $lines = Get-ChildItem out -File | ForEach-Object {
-            "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name
-          }
-          [IO.File]::WriteAllText("$PWD/out/SHA256SUMS.txt", (($lines -join "`n") + "`n"))
-          Get-Content out/SHA256SUMS.txt
+          Get-ChildItem out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pavleur-${{ matrix.name }}
+          path: out/*
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Checksums
+        run: |
+          cd out
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
       - name: Publish draft release
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           draft: true
           files: out/*
-
-      - name: Keep build for manual runs
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: pavleur-windows
-          path: out/*
