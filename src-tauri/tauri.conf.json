@@ -45,7 +45,7 @@
       "icons/icon.ico"
     ],
     "resources": {"info.plist": "info.plist", "pavleur.desktop": "pavleur.desktop", "../LICENSE": "LICENSE"},
-    "macOS": { "minimumSystemVersion": "10.13" }
+    "macOS": { "minimumSystemVersion": "10.13", "signingIdentity": "-" }
   },
   "plugins": {
     "sql": {
