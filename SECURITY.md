@@ -1,3 +1,7 @@
 # Reporting security issues
 
-Report a suspected issue privately to the maintainer who supplied your Pavleur build. Include the app version, operating system, and steps to reproduce it. Remove provider credentials and personal conversations from logs or screenshots.
+Please do not open a public issue for a security problem. Report it privately through GitHub: on this repository, open **Security**, then **Report a vulnerability**.
+
+Include the Pavleur version, your operating system, and steps to reproduce. Remove API keys, email passwords and personal conversations from logs or screenshots.
+
+Only the latest release receives security fixes.

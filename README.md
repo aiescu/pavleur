@@ -44,7 +44,7 @@ Download the Windows installer from [Releases](../../releases). Each release lis
 
 Open the dashboard from the P button on the overlay or with **Ctrl+Alt+Shift+D**, then add an AI provider and a speech-to-text provider under **Providers**.
 
-Pavleur is tested on Windows 11. macOS and Linux builds are open for contributors.
+Pavleur is tested on Windows 11. macOS and Linux builds are open for contributors; see the [roadmap](ROADMAP.md).
 
 ## Privacy
 
@@ -65,7 +65,7 @@ npm run tauri build    # build the installer
 
 ## Contributing
 
-Bug reports and pull requests are welcome. Use the issue templates for bugs and feature requests.
+Bug reports, translations and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](ROADMAP.md); issues labelled **good first issue** are a good place to begin. Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
