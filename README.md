@@ -1,0 +1,72 @@
+# Pavleur
+
+Pavleur is an open-source AI meeting copilot for Windows. It listens to your calls, writes a live transcript, answers questions as they come up, and saves every meeting with a recap you can reopen later. Everything runs on your own API keys, your own AI command-line tools or a local model. There is no account, no license and no telemetry.
+
+![Pavleur dashboard on Windows](images/pavleur-dashboard.png)
+
+## Features
+
+**Listen during a call**
+- Live transcript of the call audio, with your microphone as a separate "Me" track.
+- Answers on questions, after every pause, only when you ask (Ctrl+G), or transcription only with zero AI requests.
+- Modes: General, Interview, Coding, Translate and Meeting.
+- Suggested follow-ups after each answer, and push-to-talk (hold Ctrl+Alt+Space).
+- Speech-to-text outages of up to 45 seconds are bridged without losing or repeating lines.
+
+**Meetings**
+- Every Listen session is saved locally with its full transcript.
+- Recap with summary, decisions (with owner and deadline), action items and open questions.
+- Your own notes, search across titles, recaps and notes, and Markdown export.
+- Optional meeting summary by email from your own mail account.
+
+**Ask**
+- Type, dictate or capture the screen or a selected area, and attach images and documents.
+- Files library for PDF, Word, PowerPoint, Excel, text and images, with text recognition for scans.
+- One search across chats, meetings and files.
+
+**AI providers**
+- OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Mistral, xAI, Perplexity, Cohere, or any endpoint through a curl template.
+- Command-line tools as the AI: Claude Code, Codex, Gemini CLI, Qwen Code and Ollama.
+- Speech-to-text: OpenAI, Groq, Deepgram, ElevenLabs, Google, and more, or a custom endpoint.
+
+**Desktop**
+- Overlay that stays on top, with size presets and a model picker.
+- A switch that hides or shows Pavleur in screen captures and screen sharing.
+- Detects Zoom, Google Meet, Teams, Webex and Slack calls and offers to start transcription.
+- Interface in 22 languages.
+
+![Ask overlay](images/pavleur-ask-overlay.png)
+![Listen overlay](images/pavleur-listen-overlay.png)
+
+## Install
+
+Download the Windows installer from [Releases](../../releases). Each release lists the SHA-256 checksum of every file. Windows SmartScreen may warn about a new publisher: choose **More info**, then **Run anyway**.
+
+Open the dashboard from the P button on the overlay or with **Ctrl+Alt+Shift+D**, then add an AI provider and a speech-to-text provider under **Providers**.
+
+Pavleur is tested on Windows 11. macOS and Linux builds are open for contributors.
+
+## Privacy
+
+- No account and no sign-in.
+- No analytics or telemetry. The app only connects to the AI and speech providers you configure.
+- Chats, meetings, transcripts and files are stored in a local SQLite database on your computer.
+- Email passwords are kept in Windows Credential Manager.
+
+## Build from source
+
+Install Node.js, Rust and the [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/) for Windows (Microsoft C++ Build Tools and WebView2), then:
+
+```
+npm ci
+npm run tauri dev      # run in development
+npm run tauri build    # build the installer
+```
+
+## Contributing
+
+Bug reports and pull requests are welcome. Use the issue templates for bugs and feature requests.
+
+## License
+
+Pavleur is free software under the [GNU General Public License v3.0 or later](LICENSE). Copyright notices are in [COPYRIGHT](COPYRIGHT).

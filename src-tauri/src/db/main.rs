@@ -1,0 +1,35 @@
+use tauri_plugin_sql::{Migration, MigrationKind};
+
+/// Returns all database migrations
+pub fn migrations() -> Vec<Migration> {
+    vec![
+        // Migration 1: Create system_prompts table with indexes and triggers
+        Migration {
+            version: 1,
+            description: "create_system_prompts_table",
+            sql: include_str!("migrations/system-prompts.sql"),
+            kind: MigrationKind::Up,
+        },
+        // Migration 2: Create chat history tables (conversations and messages)
+        Migration {
+            version: 2,
+            description: "create_chat_history_tables",
+            sql: include_str!("migrations/chat-history.sql"),
+            kind: MigrationKind::Up,
+        },
+        // Migration 3: Meetings and their transcript lines
+        Migration {
+            version: 3,
+            description: "create_meetings_tables",
+            sql: include_str!("migrations/meetings.sql"),
+            kind: MigrationKind::Up,
+        },
+        // Migration 4: Files library with extracted text
+        Migration {
+            version: 4,
+            description: "create_files_table",
+            sql: include_str!("migrations/files.sql"),
+            kind: MigrationKind::Up,
+        },
+    ]
+}
