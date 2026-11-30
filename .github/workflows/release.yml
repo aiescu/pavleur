@@ -43,11 +43,11 @@ jobs:
           node-version: 20
           cache: npm
 
-      # Linux stays on Rust 1.89: the screenshot crate xcap 0.0.12 stopped compiling
+      # Linux stays on Rust 1.92: the screenshot crate xcap 0.0.12 stopped compiling
       # on Linux after a type-inference change in newer Rust.
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: ${{ matrix.name == 'linux' && '1.89.0' || 'stable' }}
+          toolchain: ${{ matrix.name == 'linux' && '1.92.0' || 'stable' }}
           targets: ${{ matrix.name == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - uses: swatinem/rust-cache@v2
