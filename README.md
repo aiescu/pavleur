@@ -11,7 +11,7 @@ An open-source alternative to Cluely, Granola and Otter for people who want thei
 **Listen during a call**
 - Live transcript of the call audio, with your microphone as a separate "Me" track.
 - Answers on questions, after every pause, only when you ask (Ctrl+G), or transcription only with zero AI requests.
-- Modes: General, Interview, Coding, Translate and Meeting.
+- Modes: General, Interview, Coding, Translate and Meeting. Interview mode works as an AI interview assistant for practice and live calls.
 - Suggested follow-ups after each answer, and push-to-talk (hold Ctrl+Alt+Space).
 - Speech-to-text outages of up to 45 seconds are bridged without losing or repeating lines.
 
