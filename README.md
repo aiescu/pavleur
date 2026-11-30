@@ -1,6 +1,8 @@
 # Pavleur
 
-Pavleur is an open-source AI meeting copilot for Windows. It listens to your calls, writes a live transcript, answers questions as they come up, and saves every meeting with a recap you can reopen later. Everything runs on your own API keys, your own AI command-line tools or a local model. There is no account, no license and no telemetry.
+Pavleur is an open-source AI meeting assistant and AI note taker for Windows. It listens to your calls in Zoom, Google Meet and Teams without joining as a bot, writes a live transcript, answers questions as they come up, and saves every meeting with AI meeting notes you can search and reopen later. It is free: everything runs on your own API keys, your own AI command-line tools or a local model. There is no account, no license and no telemetry.
+
+An open-source alternative to Cluely, Granola and Otter for people who want their meeting data on their own computer.
 
 ![Pavleur dashboard on Windows](images/pavleur-dashboard.png)
 
@@ -13,7 +15,7 @@ Pavleur is an open-source AI meeting copilot for Windows. It listens to your cal
 - Suggested follow-ups after each answer, and push-to-talk (hold Ctrl+Alt+Space).
 - Speech-to-text outages of up to 45 seconds are bridged without losing or repeating lines.
 
-**Meetings**
+**AI meeting notes**
 - Every Listen session is saved locally with its full transcript.
 - Recap with summary, decisions (with owner and deadline), action items and open questions.
 - Your own notes, search across titles, recaps and notes, and Markdown export.
