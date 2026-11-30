@@ -1,13 +1,15 @@
 # Roadmap
 
-Pavleur 1.0 runs on Windows 11. This file lists what is planned next, what is known to be unfinished, and what each 1.0 feature was tested against. Items marked **good first issue** have an open issue with the same name.
+Pavleur 1.0 is tested on Windows 11. Each release also ships macOS and Linux builds from the same code, not yet tested on those systems. This file lists what is planned next, what is known to be unfinished, and what each 1.0 feature was tested against. Items marked **good first issue** have an open issue with the same name.
 
 ## Next
 
 | Item | Why | Size |
 |------|-----|------|
-| macOS build | Most meeting copilots ship for macOS first; system audio needs ScreenCaptureKit instead of WASAPI | Large |
-| Linux build | System audio through PulseAudio or PipeWire monitor sources | Large |
+| Test the macOS build | Builds and installs from each release; system audio, overlay hiding in screen shares and shortcuts are untested on a Mac | Medium |
+| Test the Linux build | Builds as deb, rpm and AppImage; system audio through PulseAudio or PipeWire is untested | Medium |
+| OCR and meeting detection on macOS and Linux | Both use Windows APIs today and are turned off elsewhere | Medium |
+| Update the screenshot library | Linux builds are held on Rust 1.92 until `xcap` moves from 0.0.12 to a current version | Small |
 | Automated tests | The 1.0 acceptance tests ran as scripts outside the repo; they should run in CI | Medium |
 | Push-to-talk reliability | About 1 press in 13 was lost in testing; the cause is not found | Medium |
 | Speaker names beyond Me and Them | Separate the other participants in a call | Large |

@@ -42,22 +42,28 @@ An open-source alternative to Cluely, Granola and Otter for people who want thei
 
 ## Install
 
-Download the Windows installer from [Releases](../../releases). Each release lists the SHA-256 checksum of every file. Windows SmartScreen may warn about a new publisher: choose **More info**, then **Run anyway**.
+Download the installer for your system from [Releases](../../releases). Each release lists the SHA-256 checksum of every file in `SHA256SUMS.txt`.
+
+| System | File | First launch |
+|---|---|---|
+| Windows 10 and 11 | `.exe` or `.msi` | SmartScreen may warn about a new publisher: choose **More info**, then **Run anyway**. |
+| macOS (Intel and Apple Silicon) | `.dmg` | The app is not notarized yet: right-click it and choose **Open**, or allow it in System Settings, Privacy & Security. |
+| Linux | `.deb`, `.rpm` or `.AppImage` | System audio uses PulseAudio or PipeWire. |
 
 Open the dashboard from the P button on the overlay or with **Ctrl+Alt+Shift+D**, then add an AI provider and a speech-to-text provider under **Providers**.
 
-Pavleur is tested on Windows 11. macOS and Linux builds are open for contributors; see the [roadmap](ROADMAP.md).
+Pavleur is tested on Windows 11. The macOS and Linux builds come from the same code but have not been tested on those systems yet; reports are welcome. Text recognition in scanned files and meeting detection work on Windows only for now. See the [roadmap](ROADMAP.md).
 
 ## Privacy
 
 - No account and no sign-in.
 - No analytics or telemetry. The app only connects to the AI and speech providers you configure.
 - Chats, meetings, transcripts and files are stored in a local SQLite database on your computer.
-- Email passwords are kept in Windows Credential Manager.
+- Email passwords are kept in your system's password store: Windows Credential Manager, the macOS Keychain or the Linux Secret Service.
 
 ## Build from source
 
-Install Node.js, Rust and the [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/) for Windows (Microsoft C++ Build Tools and WebView2), then:
+Install Node.js, Rust and the [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/) for your system (on Windows: Microsoft C++ Build Tools and WebView2), then:
 
 ```
 npm ci
