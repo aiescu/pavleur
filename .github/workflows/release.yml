@@ -38,8 +38,10 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
+          # Names without spaces: GitHub replaces spaces in asset names with dots,
+          # which would break the names listed in SHA256SUMS.txt.
           Get-ChildItem src-tauri/target/release/bundle -Recurse -Include *.exe,*.msi |
-            Copy-Item -Destination out
+            ForEach-Object { Copy-Item $_.FullName -Destination (Join-Path out ($_.Name -replace ' ', '-')) }
           Get-ChildItem out -File | ForEach-Object {
             "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name
           } | Set-Content -Encoding ascii out/SHA256SUMS.txt
