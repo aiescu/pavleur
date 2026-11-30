@@ -19,6 +19,8 @@ use capture::CaptureState;
 use speaker::VadConfig;
 
 #[cfg(target_os = "macos")]
+use tauri::{AppHandle, WebviewWindow};
+#[cfg(target_os = "macos")]
 #[allow(deprecated)]
 use tauri_nspanel::{cocoa::appkit::NSWindowCollectionBehavior, panel_delegate, WebviewWindowExt};
 
