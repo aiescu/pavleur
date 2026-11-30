@@ -1,0 +1,3 @@
+# Migration checksums hash the exact SQL bytes: keep LF on every OS,
+# or a build from a CRLF checkout refuses to open an existing database.
+*.sql text eol=lf
