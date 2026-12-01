@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/aiescu/pavleur/discussions
+    about: Ask how to set something up, or share an idea, in Discussions.
+  - name: Setup guide
+    url: https://github.com/aiescu/pavleur/blob/main/docs/setup.md
+    about: Install to first transcribed call in six steps, with fixes for common problems.
+  - name: Security problem
+    url: https://github.com/aiescu/pavleur/blob/main/SECURITY.md
+    about: Please report security problems privately, not in a public issue.
