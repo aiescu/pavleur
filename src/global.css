@@ -317,6 +317,7 @@ body {
 .listen-label svg { width:13px; height:13px; }
 .listen-lines { max-height:96px; overflow-y:auto; font-size:.8rem; line-height:1.45; }
 .listen-lines p + p { margin-top:2px; }
+.listen-hint { color:var(--warning, #b7791f); }
 .listen-lines time { margin-right:6px; color:var(--muted-foreground); font-size:.7rem; }
 .listen-idle { min-height:180px; }
 .listen-idle p { max-width:340px; }

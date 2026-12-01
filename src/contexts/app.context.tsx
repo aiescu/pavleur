@@ -93,7 +93,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     return {
       input: { id: "", name: "" },
-      output: { id: "", name: "" },
+      // New installs follow the OS default output, so headphones work without setup.
+      output: { id: "default", name: "Follow system default" },
     };
   });
 

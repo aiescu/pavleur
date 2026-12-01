@@ -13,6 +13,9 @@ import { STORAGE_KEYS } from "@/config/constants";
 import { safeLocalStorage } from "@/lib/storage";
 import { invoke } from "@tauri-apps/api/core";
 
+/** System audio follows whatever output the OS uses (headphones, speakers...). The capture code treats "default" as the OS default. */
+export const FOLLOW_DEFAULT_OUTPUT = { id: "default", name: "Follow system default" };
+
 export const AudioSelection = () => {
   const { selectedAudioDevices, setSelectedAudioDevices } = useApp();
 
@@ -72,13 +75,12 @@ export const AudioSelection = () => {
       const currentInputExists = inputDevices.some(
         (d) => d.id === selectedAudioDevices.input.id
       );
-      const currentOutputExists = outputDevices.some(
-        (d) => d.id === selectedAudioDevices.output.id
-      );
+      const currentOutputExists =
+        selectedAudioDevices.output.id === FOLLOW_DEFAULT_OUTPUT.id ||
+        outputDevices.some((d) => d.id === selectedAudioDevices.output.id);
 
       if (!currentInputExists || !currentOutputExists) {
         const defaultInput = inputDevices?.find((d) => d?.is_default);
-        const defaultOutput = outputDevices?.find((d) => d?.is_default);
 
         const newDevices = {
           input: currentInputExists
@@ -89,10 +91,7 @@ export const AudioSelection = () => {
               },
           output: currentOutputExists
             ? selectedAudioDevices.output
-            : {
-                id: defaultOutput?.id || outputDevices[0]?.id || "",
-                name: defaultOutput?.name || outputDevices[0]?.name || "",
-              },
+            : FOLLOW_DEFAULT_OUTPUT,
         };
 
         setSelectedAudioDevices(newDevices);
@@ -112,7 +111,10 @@ export const AudioSelection = () => {
   // Handle device selection changes
   const handleDeviceChange = (type: "input" | "output", deviceId: string) => {
     const deviceList = type === "input" ? devices.input : devices.output;
-    const selectedDevice = deviceList.find((d) => d.id === deviceId);
+    const selectedDevice =
+      type === "output" && deviceId === FOLLOW_DEFAULT_OUTPUT.id
+        ? FOLLOW_DEFAULT_OUTPUT
+        : deviceList.find((d) => d.id === deviceId);
 
     if (!selectedDevice) return;
 
@@ -129,6 +131,18 @@ export const AudioSelection = () => {
       setShowSuccess((prev) => ({ ...prev, [type]: false }));
     }, 3000);
   };
+
+  const systemDefaultOutput = devices.output.find((d) => d.is_default);
+  const chosenOutput = devices.output.find(
+    (d) => d.id === selectedAudioDevices.output.id
+  );
+  const outputLabel =
+    selectedAudioDevices.output.id === FOLLOW_DEFAULT_OUTPUT.id
+      ? FOLLOW_DEFAULT_OUTPUT.name +
+        (systemDefaultOutput ? ` (now: ${systemDefaultOutput.name})` : "")
+      : chosenOutput
+      ? chosenOutput.name + (chosenOutput.is_default ? " (Default)" : "")
+      : "Select an output device";
 
   return (
     <div id="audio" className="space-y-1 flex flex-col gap-4">
@@ -232,7 +246,7 @@ export const AudioSelection = () => {
       <div className="space-y-3">
         <Header
           title="System Audio"
-          description="Select the output device to capture system sounds and application audio. If issues occur, set the correct default output in OS settings."
+          description="Pavleur records the sound of this output device. Keep Follow system default if you switch between headphones and speakers: Pavleur then captures whatever device your computer plays to."
         />
 
         <div className="space-y-3">
@@ -252,20 +266,20 @@ export const AudioSelection = () => {
                         ? "Loading output devices..."
                         : devices?.output?.length === 0
                         ? "No output devices found"
-                        : devices?.output?.find(
-                            (output) =>
-                              output?.id === selectedAudioDevices.output.id
-                          )?.name +
-                            (devices?.output?.find(
-                              (output) =>
-                                output?.id === selectedAudioDevices.output.id
-                            )?.is_default
-                              ? " (Default)"
-                              : "") || "Select an output device"}
+                        : outputLabel}
                     </div>
                   </div>
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value={FOLLOW_DEFAULT_OUTPUT.id}>
+                    <div className="flex items-center gap-2">
+                      <HeadphonesIcon className="size-4" />
+                      <div className="font-medium truncate">
+                        {FOLLOW_DEFAULT_OUTPUT.name}
+                        {systemDefaultOutput ? ` (now: ${systemDefaultOutput.name})` : ""}
+                      </div>
+                    </div>
+                  </SelectItem>
                   {devices?.output?.map((output) => (
                     <SelectItem key={output?.id} value={output?.id}>
                       <div className="flex items-center gap-2">

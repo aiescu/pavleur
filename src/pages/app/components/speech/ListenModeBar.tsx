@@ -10,6 +10,10 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
+import { useApp } from "@/contexts";
+
+/** Seconds of silence from the capture device before Listen suggests checking it. */
+const NO_SOUND_HINT_SECS = 15;
 
 const MODE_ICONS: Record<string, typeof CodeIcon> = {
   general: WandSparklesIcon,
@@ -35,20 +39,36 @@ export const ListenModeBar = ({ mode, onModeChange, transcript, showTranscript }
 
   // Live input level from the capture loop (0..1 RMS), shown as a small meter
   const [levels, setLevels] = useState<number[]>(() => Array(12).fill(0));
+  // Windows sends no audio at all from a device nothing plays to (for example the laptop
+  // speaker while the call is in headphones), so a long silence usually means the wrong device.
+  const [noSound, setNoSound] = useState(false);
+  const { selectedAudioDevices } = useApp();
   useEffect(() => {
     if (!showTranscript) return;
     let off: (() => void) | undefined;
     let alive = true;
+    let lastSound = Date.now();
+    setNoSound(false);
+    const timer = setInterval(() => {
+      if (Date.now() - lastSound > NO_SOUND_HINT_SECS * 1000) setNoSound(true);
+    }, 1000);
     listen<number>("audio-level", (e) => {
       const v = Math.min(1, Math.sqrt(Math.max(0, e.payload)) * 3);
       setLevels((prev) => [...prev.slice(1), v]);
+      if (e.payload > 0.003) {
+        lastSound = Date.now();
+        setNoSound(false);
+      }
     }).then((u) => (alive ? (off = u) : u()));
     return () => {
       alive = false;
       off?.();
+      clearInterval(timer);
+      setNoSound(false);
       setLevels(Array(12).fill(0));
     };
   }, [showTranscript]);
+  const followsDefault = selectedAudioDevices.output.id === "default";
 
   return (
     <div className="listen-head">
@@ -83,7 +103,13 @@ export const ListenModeBar = ({ mode, onModeChange, transcript, showTranscript }
             </span>
           </div>
           <div className="listen-lines">
-            {transcript.length === 0 ? (
+            {transcript.length === 0 && noSound ? (
+              <p className="listen-hint" role="status">
+                {followsDefault
+                  ? `No sound from your computer for ${NO_SOUND_HINT_SECS} seconds. Is the call playing, and not muted?`
+                  : `No sound from ${selectedAudioDevices.output.name || "the chosen device"} for ${NO_SOUND_HINT_SECS} seconds. If the call plays in other headphones or speakers, choose Follow system default in Dashboard, Audio.`}
+              </p>
+            ) : transcript.length === 0 ? (
               <p className="text-muted-foreground">Listening. Lines appear here as people speak.</p>
             ) : (
               transcript.map((l) => (
