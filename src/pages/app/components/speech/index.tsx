@@ -356,7 +356,8 @@ export const SystemAudio = (
                     ? "Listening"
                     : notice}
         </span>
-        {!capturing && (
+        {/* Always visible: the language is read for every new piece of audio, so changing it mid-call works. */}
+        {(
           <select
             className="listen-lang"
             value={listenLang}
