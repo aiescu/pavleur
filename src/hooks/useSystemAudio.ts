@@ -162,7 +162,8 @@ export function useSystemAudio(active = true) {
     safeLocalStorage.setItem(PACE_STORAGE, value);
   }, []);
   const [paused, setPaused] = useState(false);
-  const [micTrack, setMicTrackState] = useState<boolean>(() => safeLocalStorage.getItem("listen_mic_track") === "true");
+  // On by default: meeting notes need both sides. Users who turned it off keep that choice.
+  const [micTrack, setMicTrackState] = useState<boolean>(() => safeLocalStorage.getItem("listen_mic_track") !== "false");
   const setMicTrack = useCallback((v: boolean) => {
     setMicTrackState(v);
     safeLocalStorage.setItem("listen_mic_track", String(v));
