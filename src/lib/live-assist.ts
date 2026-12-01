@@ -80,9 +80,29 @@ const SHORT_PHANTOM = /^(thank you( (so|very) much)?|thanks|you|bye|bye-bye|okay
 export const wavSeconds = (blob: Blob, rate = 16000) => Math.max(0, (blob.size - 44) / (rate * 2));
 
 /** True when a transcript is almost certainly invented by the model, not spoken. */
-export function isPhantomTranscript(text: string, seconds: number): boolean {
+// Writing system of each spoken language Pavleur offers; anything not listed uses Latin letters.
+const SCRIPT_OF: Record<string, RegExp> = {
+  ru: /\p{Script=Cyrillic}/u, uk: /\p{Script=Cyrillic}/u, el: /\p{Script=Greek}/u,
+  ar: /\p{Script=Arabic}/u, he: /\p{Script=Hebrew}/u, hi: /\p{Script=Devanagari}/u, th: /\p{Script=Thai}/u,
+  zh: /\p{Script=Han}/u, ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, ko: /\p{Script=Hangul}/u,
+};
+const LATIN = /\p{Script=Latin}/u;
+
+/** True when most letters are in another writing system than the chosen spoken language,
+ *  e.g. Cyrillic text while Romanian is selected: the model misheard a short clip. */
+export function isWrongScript(text: string, language: string): boolean {
+  if (!language || language === "auto") return false;
+  const letters = [...text].filter((c) => /\p{L}/u.test(c));
+  if (letters.length === 0) return false;
+  const expected = SCRIPT_OF[language] || LATIN;
+  const matching = letters.filter((c) => expected.test(c)).length;
+  return matching / letters.length < 0.5;
+}
+
+export function isPhantomTranscript(text: string, seconds: number, language = "auto"): boolean {
   const t = text.trim();
   if (ALWAYS_PHANTOM.some((r) => r.test(t))) return true;
+  if (isWrongScript(t, language)) return true;
   // A real short "Thank you" happens; one from a clip under 1.2 s, or a long clip with only that, is noise.
   return SHORT_PHANTOM.test(t) && (seconds < 1.2 || seconds > 6);
 }

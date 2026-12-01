@@ -198,8 +198,9 @@ export async function fetchSTT(params: STTParams): Promise<string> {
     const path = rawPath.charAt(0).toLowerCase() + rawPath.slice(1);
     const transcription = (getByPath(data, path) || "").trim();
 
+    // Nothing was said (silence or noise): return empty so no line is added to the transcript.
     if (!transcription) {
-      return [...warnings, "No transcription found"].join("; ");
+      return "";
     }
 
     // Return transcription with any warnings

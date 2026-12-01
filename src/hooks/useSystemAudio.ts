@@ -1,3 +1,4 @@
+import { getListenLanguage } from "@/lib/listen-language";
 import { listenWhile } from "@/lib/listen-while";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useGlobalShortcuts } from ".";
@@ -380,7 +381,7 @@ export function useSystemAudio(active = true) {
                     ]);
                     setReconnecting(false);
                     // Drop lines the model invented from noise ("Thank you.", "Thanks for watching").
-                    if (transcription.trim() && !isPhantomTranscript(transcription, wavSeconds(audioBlob))) {
+                    if (transcription.trim() && !isPhantomTranscript(transcription, wavSeconds(audioBlob), getListenLanguage())) {
                       setLastTranscription(transcription);
                       setError("");
                       // Always use the latest settings (mode, trigger, prompt).
