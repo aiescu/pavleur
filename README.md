@@ -46,7 +46,9 @@
   <img alt="Groq, Deepgram and more" src="https://img.shields.io/badge/%2B%20Groq%2C%20Deepgram%2C%20Gemini%2C%20OpenRouter-555555">
 </p>
 
-![Pavleur dashboard with saved meeting notes on Windows](images/pavleur-dashboard.png)
+<p align="center">
+  <img src="images/pavleur-listen-demo.gif" alt="Pavleur hears a question in a call, writes it to the live transcript and answers it" width="720">
+</p>
 
 ## What it does
 
@@ -55,6 +57,8 @@
 - **Answers while you talk.** When someone asks a question, the answer appears in a small overlay that you can hide from screen sharing. Modes for meetings, interviews, coding and translation.
 - **AI meeting notes.** Every call is saved with a recap: summary, decisions with owner and deadline, action items. Search across all meetings, export to Markdown.
 - **Your AI, your data.** Use your own API keys, the AI command-line tools you already pay for, or local models through Ollama. No account, no telemetry; meetings stay in a local database.
+
+![Pavleur dashboard with saved meeting notes on Windows](images/pavleur-dashboard.png)
 
 [All features](docs/features.md)
 
