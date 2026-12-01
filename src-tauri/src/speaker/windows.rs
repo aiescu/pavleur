@@ -232,31 +232,30 @@ impl SpeakerStream {
                         }
                     }
 
-                    if h_event.wait_for_event(3000).is_err() {
-                        error!("Pavleur timeout error, stopping capture");
-                        break;
-                    }
-
-                    let mut temp_queue = VecDeque::new();
-                    if let Err(e) = render_client.read_from_device_to_deque(&mut temp_queue) {
-                        error!("Pavleur Failed to read audio data: {}", e);
-                        continue;
-                    }
-
-                    if temp_queue.is_empty() {
-                        continue;
-                    }
-
+                    // Loopback capture gets no events while nothing is playing. That is silence,
+                    // not an error: feed 200 ms of zeros so the speech detector can close the
+                    // current sentence, and keep waiting for sound instead of ending the capture.
                     let mut samples = Vec::new();
-                    while temp_queue.len() >= 4 {
-                        let bytes = [
-                            temp_queue.pop_front().unwrap(),
-                            temp_queue.pop_front().unwrap(),
-                            temp_queue.pop_front().unwrap(),
-                            temp_queue.pop_front().unwrap(),
-                        ];
-                        let sample = f32::from_le_bytes(bytes);
-                        samples.push(sample);
+                    if h_event.wait_for_event(200).is_err() {
+                        samples.resize((sample_rate as usize) / 5, 0.0f32);
+                    } else {
+                        let mut temp_queue = VecDeque::new();
+                        if let Err(e) = render_client.read_from_device_to_deque(&mut temp_queue) {
+                            error!("Pavleur Failed to read audio data: {}", e);
+                            continue;
+                        }
+                        if temp_queue.is_empty() {
+                            continue;
+                        }
+                        while temp_queue.len() >= 4 {
+                            let bytes = [
+                                temp_queue.pop_front().unwrap(),
+                                temp_queue.pop_front().unwrap(),
+                                temp_queue.pop_front().unwrap(),
+                                temp_queue.pop_front().unwrap(),
+                            ];
+                            samples.push(f32::from_le_bytes(bytes));
+                        }
                     }
 
                     if !samples.is_empty() {
