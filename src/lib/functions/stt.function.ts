@@ -18,6 +18,8 @@ export interface STTParams {
     variables: Record<string, string>;
   };
   audio: File | Blob;
+  /** Extra text for Whisper-style endpoints ("prompt"), used when retrying a misheard clip. */
+  promptHint?: string;
 }
 
 /**
@@ -146,6 +148,9 @@ export async function fetchSTT(params: STTParams): Promise<string> {
       // Whisper-style endpoints take a language hint, which avoids wrong-language transcripts.
       if (listenLanguage !== "auto" && /audio\/transcriptions/.test(url) && !form.has("language")) {
         form.append("language", listenLanguage);
+      }
+      if (params.promptHint && /audio\/transcriptions/.test(url) && !form.has("prompt")) {
+        form.append("prompt", params.promptHint);
       }
       delete finalHeaders["Content-Type"];
       body = form;

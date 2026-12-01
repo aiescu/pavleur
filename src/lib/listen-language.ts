@@ -1,4 +1,5 @@
 // Language spoken in the conversation, sent to the speech-to-text provider as a hint.
+// English unless the user picks another language or Auto.
 export const LISTEN_LANGUAGE_STORAGE = "listen_language";
 
 export const LISTEN_LANGUAGES: { code: string; name: string }[] = [
@@ -35,9 +36,9 @@ export const LISTEN_LANGUAGES: { code: string; name: string }[] = [
 
 export function getListenLanguage(): string {
   try {
-    return localStorage.getItem(LISTEN_LANGUAGE_STORAGE) || "auto";
+    return localStorage.getItem(LISTEN_LANGUAGE_STORAGE) || "en";
   } catch {
-    return "auto";
+    return "en";
   }
 }
 
@@ -48,3 +49,11 @@ export function setListenLanguage(code: string): void {
     /* storage unavailable */
   }
 }
+
+/** Language name written in that language, used to tell the model which language to write. */
+export const NATIVE_HINT: Record<string, string> = {
+  en: "The conversation is in English.", ro: "Conversația este în limba română.", fr: "La conversation est en français.",
+  de: "Das Gespräch ist auf Deutsch.", es: "La conversación es en español.", it: "La conversazione è in italiano.",
+  pt: "A conversa é em português.", nl: "Het gesprek is in het Nederlands.", pl: "Rozmowa jest po polsku.",
+  ru: "Разговор идёт на русском языке.", uk: "Розмова українською мовою.", tr: "Konuşma Türkçe.",
+};

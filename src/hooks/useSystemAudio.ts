@@ -1,4 +1,4 @@
-import { getListenLanguage } from "@/lib/listen-language";
+import { getListenLanguage, NATIVE_HINT } from "@/lib/listen-language";
 import { listenWhile } from "@/lib/listen-while";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useGlobalShortcuts } from ".";
@@ -31,7 +31,7 @@ import {
   isRepeatedQuestion,
   isRetryableError,
   sleep,
- isPhantomTranscript, wavSeconds } from "@/lib/live-assist";
+ isPhantomTranscript, isWrongScript, wavSeconds } from "@/lib/live-assist";
 import {
   LISTEN_MODES,
   ListenModeId,
@@ -369,7 +369,7 @@ export function useSystemAudio(active = true) {
               try {
                 for (;;) {
                   try {
-                    const transcription = await Promise.race([
+                    let transcription = await Promise.race([
                       fetchSTT({
                         provider: providerConfig,
                         selectedProvider: selectedSttProvider,
@@ -380,6 +380,18 @@ export function useSystemAudio(active = true) {
                       ),
                     ]);
                     setReconnecting(false);
+                    // Wrong alphabet for the chosen language (Cyrillic while Romanian is set): ask once more,
+                    // telling the model the language in that language. Dropped only if it is still wrong.
+                    const lang = getListenLanguage();
+                    if (transcription.trim() && isWrongScript(transcription, lang)) {
+                      const retry = await fetchSTT({
+                        provider: providerConfig,
+                        selectedProvider: selectedSttProvider,
+                        audio: audioBlob,
+                        promptHint: NATIVE_HINT[lang] || `Language: ${lang}.`,
+                      }).catch(() => "");
+                      if (retry.trim() && !isWrongScript(retry, lang)) transcription = retry;
+                    }
                     // Drop lines the model invented from noise ("Thank you.", "Thanks for watching").
                     if (transcription.trim() && !isPhantomTranscript(transcription, wavSeconds(audioBlob), getListenLanguage())) {
                       setLastTranscription(transcription);
