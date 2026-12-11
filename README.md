@@ -97,7 +97,7 @@ Yes, and with any other app that plays sound on your computer: Webex, Slack hudd
 <details>
 <summary><b>Is it free?</b></summary>
 
-The app is free and open source. Transcription and answers use the provider you choose, so you pay that provider directly (for example about $0.18 per hour of audio with OpenAI's gpt-4o-mini-transcribe at $0.003 a minute), or nothing if you run local models.
+The app is free and open source. Transcription and answers use the provider you choose, so you pay that provider directly (for example about $0.18 per hour of audio with OpenAI's gpt-4o-mini-transcribe at $0.003 a minute), or nothing if you run local models. It stays free: this edition has no paid tier, and nothing in it will move behind a paywall.
 </details>
 
 <details>
